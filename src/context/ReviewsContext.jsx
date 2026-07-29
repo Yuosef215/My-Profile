@@ -8,18 +8,22 @@ export function ReviewsProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   const refresh = useCallback(async () => {
-    if (!supabaseConfigured) {
-      setLoading(false)
-      return
-    }
-    const { data } = await supabase
-      .from('reviews')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(24)
-    setReviews(data || [])
+  if (!supabaseConfigured) {
     setLoading(false)
-  }, [])
+    return
+  }
+
+  const { data, error } = await supabase
+    .from("reviews")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  console.log("Reviews:", data);
+  console.log("Error:", error);
+
+  setReviews(data || []);
+  setLoading(false);
+}, []);
 
   useEffect(() => {
     refresh()
